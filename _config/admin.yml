@@ -1,0 +1,68 @@
+---
+Name: email-log-admin
+After: '#email-log'
+---
+BradTipper\EmailLog\Admin\EmailLogAdmin:
+  url_segment: email-log
+  menu_title: Email log
+  menu_icon_class: font-icon-mail
+  page_length: 50
+  export: true
+  # Add an Emails tab to each member: emails sent to them, and emails their actions triggered
+  member_view: true
+
+  # Columns for every grid: field => heading. `Data.<key>` shows a custom data value.
+  # Set a column to `false` to hide it.
+  columns:
+    Created.Nice: When
+    StatusTitle: Status
+    ToSummary: To
+    Subject: Subject
+    ActorName: Triggered by
+
+  # Message bodies are left out; add TextBody or HTMLBody to include them
+  export_columns:
+    ID: ID
+    Created: When
+    Status: Status
+    From: From
+    To: To
+    Cc: Cc
+    Bcc: Bcc
+    ReplyTo: Reply to
+    Subject: Subject
+    ActorName: Triggered by
+    ActorEmail: Triggered by email
+    Template: Template
+    EmailClass: Email class
+    MessageID: Message ID
+    Error: Error
+    IP: IP address
+    Source: Source
+    URL: Path
+    ExtraData: Custom data
+
+  # One tab per view. Options: title, filters (any DataList filter), columns (replaces the defaults),
+  # sort. Set a view to `false` to remove it.
+  views:
+    all:
+      title: All emails
+    sent:
+      title: Sent
+      filters:
+        Status: sent
+    failed:
+      title: Failed
+      filters:
+        Status: failed
+
+# Search form filters. Set one to `false` to hide it.
+BradTipper\EmailLog\Model\EmailLogEntry:
+  search_filters:
+    Created: true
+    Status: true
+    To: true
+    From: true
+    Subject: true
+    ActorName: true
+    Template: true

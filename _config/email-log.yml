@@ -1,0 +1,74 @@
+---
+Name: email-log
+---
+SilverStripe\Security\Member:
+  extensions:
+    emailLog: BradTipper\EmailLog\Extensions\MemberEmailsExtension
+SilverStripe\Dev\Command\DbBuild:
+  extensions:
+    emailLog: BradTipper\EmailLog\Extensions\DbBuildExtension
+
+BradTipper\EmailLog\EmailLogger:
+  enabled: true
+  # Entries older than this are removed by the prune job and task. 0 keeps them forever.
+  retention_days: 90
+  # When the queued prune job next runs, as a PHP relative time: 'tomorrow 02:00',
+  # 'next sunday 03:30', '+6 hours'. false turns the job off. Run db:build after changing it.
+  prune_schedule: 'tomorrow 02:00'
+
+  # false stores who, when and the subject, but no message content
+  record_body: true
+  # Longer bodies are truncated. 0 for no limit
+  max_body_length: 500000
+  record_ip: true
+  anonymise_ip: false
+  record_user_agent: true
+  # Re-throw logging errors instead of only reporting them. For development: an email may already be sent
+  throw_errors: false
+
+  # These are all maps, so you can switch a default off by setting its key to false.
+  # Patterns are case-insensitive and may use * wildcards.
+
+  # URL parameters whose values are never stored, such as the token in a password reset link
+  redact_params:
+    token: '*token*'
+    t: 't'
+    key: '*key'
+    hash: '*hash*'
+    signature: '*signature*'
+    sig: 'sig'
+    code: 'code'
+    secret: '*secret*'
+    password: '*password*'
+    auth: 'auth*'
+
+  # Regular expressions replaced with [redacted] in subjects, bodies, errors and custom data
+  redact_patterns: {}
+
+  # Custom data keys whose values are never stored
+  redact_fields:
+    password: '*password*'
+    token: '*token*'
+    secret: '*secret*'
+
+  # Emails logged without their body. Matched against the HTML template or Email class name
+  hide_body_templates:
+    forgot_password: 'SilverStripe\Control\Email\ForgotPasswordEmail'
+  hide_body_subjects: {}
+
+  # Emails which are not logged at all
+  exclude_templates: {}
+  exclude_subjects: {}
+  # Skipped only when every recipient matches, e.g. '*@example.com'
+  exclude_recipients: {}
+
+  # Classes that add custom data to every entry. See README.md
+  context_providers: {}
+---
+Name: email-log-mailer
+After: '#mailer'
+---
+SilverStripe\Core\Injector\Injector:
+  Symfony\Component\EventDispatcher\EventDispatcherInterface.mailer:
+    calls:
+      emailLog: [addSubscriber, ['%$BradTipper\EmailLog\EmailLogSubscriber']]
